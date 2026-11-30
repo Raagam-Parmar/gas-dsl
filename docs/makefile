@@ -8,18 +8,26 @@ PNG_DIAGRAM := architecture.png
 SVG_DIAGRAM := architecture.svg
 TYP_SRC     := abstract.typ
 PDF_TARGET  := abstract.pdf
+REPORT_SRC  := report/report.typ
+REPORT_PDF  := report/report.pdf
 
-.PHONY: all pdf diagram clean watch
+.PHONY: all pdf report diagram clean watch
 
 # Default target
-all: pdf
+all: pdf report
 
 # Build abstract PDF
 pdf: $(PDF_TARGET)
 
+# Build technical report PDF
+report: $(REPORT_PDF)
+
 # Compile Typst document into PDF
 $(PDF_TARGET): $(TYP_SRC) $(PNG_DIAGRAM) $(SVG_DIAGRAM)
 	$(TYPST) compile $(TYP_SRC) $(PDF_TARGET)
+
+$(REPORT_PDF): $(REPORT_SRC) $(PNG_DIAGRAM)
+	$(TYPST) compile --root . $(REPORT_SRC) $(REPORT_PDF)
 
 # Compile Mermaid source into high-resolution PNG and SVG
 $(PNG_DIAGRAM): $(MMD_SRC)
@@ -36,4 +44,4 @@ watch: $(PNG_DIAGRAM) $(SVG_DIAGRAM)
 
 # Clean generated artifacts
 clean:
-	rm -f $(PDF_TARGET) $(PNG_DIAGRAM) $(SVG_DIAGRAM)
+	rm -f $(PDF_TARGET) $(REPORT_PDF) $(PNG_DIAGRAM) $(SVG_DIAGRAM)
