@@ -53,6 +53,24 @@ opam pin remove gas-dsl
 
 ---
 
+## Using Nix Flake
+
+If you have [Nix](https://nixos.org/download/) installed with flakes enabled, you can build and run `gas-dsl` directly without setting up `opam` or `dune`:
+
+```bash
+# Run directly from GitHub
+nix run github:Raagam-Parmar/gas-dsl
+
+# Or build from a local clone
+nix build
+./result/bin/gas-dsl
+
+# Enter a development shell with OCaml, Dune, and dependencies
+nix develop
+```
+
+---
+
 ## Quick Example: PageRank in EDSL
 
 ```ocaml
