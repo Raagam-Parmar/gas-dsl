@@ -21,52 +21,106 @@ Targeting static CSR graphs, the compiler generates decoupled GPU kernels, an ed
 
 ---
 
-## Installation via `opam pin`
+## Getting Started & Installation
 
-You can install and use `gas-dsl` directly as an opam package without publishing it to the public opam repository:
+You can build and run `gas-dsl` either with **Nix** (no OCaml setup required) or with **opam** (OCaml's package manager).
 
-### 1. Pin from GitHub (Recommended)
+### Option 1: Using Nix Flake (No OCaml setup required)
 
+If you have [Nix](https://nixos.org/download/) installed, the flake provides the exact OCaml, Dune, and library versions automatically.
+
+If flakes are not yet enabled in your Nix config, add the following to `~/.config/nix/nix.conf` (or pass `--extra-experimental-features 'nix-command flakes'` to each `nix` command):
+
+```ini
+experimental-features = nix-command flakes
+```
+
+**Run directly from GitHub:**
+```bash
+nix run github:Raagam-Parmar/gas-dsl
+```
+
+**Build from a local clone:**
+```bash
+git clone https://github.com/Raagam-Parmar/gas-dsl.git
+cd gas-dsl
+nix build
+./result/bin/gas-dsl
+```
+
+**Enter a development shell & run the test suite:**
+```bash
+nix develop
+dune build @all @runtest
+```
+
+### Option 2: Using opam (First-time OCaml setup)
+
+New to OCaml? Follow these steps to install `opam` (OCaml's package manager), create an OCaml compiler environment ("switch"), and build `gas-dsl`.
+
+1. **Install `opam` and `git`:**
+   - **Ubuntu / Debian:**
+     ```bash
+     sudo apt update && sudo apt install -y opam git
+     ```
+   - **macOS (Homebrew):**
+     ```bash
+     brew install opam git
+     ```
+   - **Other platforms:** see the [official opam install guide](https://opam.ocaml.org/doc/Install.html).
+
+2. **Initialize `opam` and create an OCaml 5.x switch:**
+   ```bash
+   opam init --bare -y
+   opam switch create 5.2.1 -y
+   eval $(opam env)
+   ```
+   > **Tip:** Run `eval $(opam env)` in any new terminal session (or run `opam init --shell-setup` once to add it to your shell profile automatically).
+
+3. **Install `gas-dsl` or build from source:**
+
+   **Install directly from GitHub:**
+   ```bash
+   opam pin add gas-dsl git+https://github.com/Raagam-Parmar/gas-dsl.git
+   ```
+
+   **Or clone, build, and run tests locally:**
+   ```bash
+   git clone https://github.com/Raagam-Parmar/gas-dsl.git
+   cd gas-dsl
+   opam install . --deps-only --with-test -y
+   dune build @all @runtest
+   ```
+   *(If `ptxas` from the CUDA Toolkit is on your `PATH`, the test suite also validates the generated PTX assembly; otherwise PTX assembly checks are skipped automatically.)*
+
+### Option 3: Existing opam & OCaml ≥ 5.0 users (Quick Reference)
+
+**Pin from GitHub:**
 ```bash
 opam pin add gas-dsl git+https://github.com/Raagam-Parmar/gas-dsl.git
 ```
 
-To update to the latest commit later:
+**Update a pinned install:**
 ```bash
-opam update
-opam upgrade gas-dsl
+opam update && opam upgrade gas-dsl
 ```
 
-### 2. Pin from a Local Clone
-
-If you are developing locally:
+**Pin from a local clone:**
 ```bash
 git clone https://github.com/Raagam-Parmar/gas-dsl.git
 cd gas-dsl
 opam pin add gas-dsl .
 ```
 
-To unpin:
+**Unpin:**
 ```bash
 opam pin remove gas-dsl
 ```
 
----
-
-## Using Nix Flake
-
-If you have [Nix](https://nixos.org/download/) installed with flakes enabled, you can build and run `gas-dsl` directly without setting up `opam` or `dune`:
-
+**Build & test locally:**
 ```bash
-# Run directly from GitHub
-nix run github:Raagam-Parmar/gas-dsl
-
-# Or build from a local clone
-nix build
-./result/bin/gas-dsl
-
-# Enter a development shell with OCaml, Dune, and dependencies
-nix develop
+opam install . --deps-only --with-test
+dune build @all @runtest
 ```
 
 ---
@@ -93,20 +147,6 @@ let ptx_string =
   |> Gas_dsl.GraphIR.Translate.translate
   |> Gas_dsl.LowerIR.Translate.translate ~target:"sm_75"
   |> Gas_dsl.Ptx.Printer.to_string
-```
-
----
-
-## Development & Testing
-
-Building the project and running the test suite (requires OCaml $\ge$ 5.0, Dune $\ge$ 3.21, and `ptxas` for GPU assembly validation):
-
-```bash
-# Install dependencies
-opam install . --deps-only --with-test
-
-# Build everything and run test suite
-dune build @all @runtest
 ```
 
 ---
